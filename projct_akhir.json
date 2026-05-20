@@ -1,0 +1,285 @@
+{
+  "name": "Tugas-1 Implementasi Ai Untuk SDM",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY",
+          "mode": "list",
+          "cachedResultName": "Onboarding Karyawan Baru.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "responden",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "59e8dfaf-f7dc-4994-82b2-2cd31640691e",
+      "name": "Sheet Onboarding Karyawan",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "TErqBNC2uyVPe5KE",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e33d2e5-6c63-4e8c-97c7-b21ce79a5d13",
+              "name": "first_name",
+              "value": "={{ $json['Nama Karyawan'] }}",
+              "type": "string"
+            },
+            {
+              "id": "bcc31d88-c747-4821-9651-a24e3062d8cb",
+              "name": "last_name",
+              "value": "={{ $json['Nama Karyawan'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a6ed136b-4423-4806-9f55-c0a3c5bbbcda",
+              "name": "email",
+              "value": "={{ $json['Email Pribadi'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7532db08-4611-4cdf-a16b-e85758c67e1f",
+              "name": "start_date",
+              "value": "={{ DateTime.fromMillis(($json[\"Tanggal Masuk\"] - 25569) * 86400 * 1000).toFormat('dd-MM-yyyy') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c15a8038-f706-4540-88fd-4ba296b99e77",
+      "name": "Data Normalization"
+    },
+    {
+      "parameters": {
+        "listId": "69f1fd2c9eca0cb7009be322",
+        "name": "={{ $json.first_name }}",
+        "description": "Email",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a58fe54d-a08e-41e0-9e22-584220df9487",
+      "name": "Membuat Kartu",
+      "credentials": {
+        "trelloApi": {
+          "id": "XM0JHfL2o1ncMe3D",
+          "name": "Trello account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY",
+          "mode": "list",
+          "cachedResultName": "Onboarding Karyawan Baru.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512641603,
+          "mode": "list",
+          "cachedResultName": "checklist",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1j2Ie7WLF-9qokFQdJ0mQZhBeOfRddY6l7DnT1UoUpOY/edit#gid=512641603"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "3edf2d3b-61d2-4232-85f4-afb8061cb817",
+      "name": "Checklist",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7xLH1QbEZYv3kyNw",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "checklist",
+        "operation": "create",
+        "cardId": {
+          "__rl": true,
+          "value": "={{ $('Membuat Kartu').item.json.id }}",
+          "mode": "id"
+        },
+        "name": "={{ $json.Tugas }}{{ $json['Nama Karyawan'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "254ba657-9687-49a2-91c7-b938b60489ec",
+      "name": "Membuat Checklist",
+      "credentials": {
+        "trelloApi": {
+          "id": "XqfbYFdspadJOdvx",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const checklistItems = $('Checklist').all();\n\nconst daftarTugasHTML = checklistItems\n  .map(item => `<li>${item.json.Tugas}</li>`)\n  .join('');\n\nreturn [\n  {\n    json: {\n      hasil_checklist: `<ul>${daftarTugasHTML}</ul>`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "5e793b42-6d91-4981-baf7-867ee12eaee4",
+      "name": "Gabung jadi 1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Sheet Onboarding Karyawan').item.json['Email Pribadi'] }}",
+        "subject": "={{ $('Sheet Onboarding Karyawan').item.json['Nama Karyawan'] }}",
+        "message": "=Hi {{ $('Sheet Onboarding Karyawan').first().json['First Name'] }} {{ $('Sheet Onboarding Karyawan').first().json['Last Name'] }},  Selamat datang di Perusahaan! Kami sangat senang Anda bergabung sebagai {{ $('Sheet Onboarding Karyawan').first().json.Position }} mulai {{ $('Sheet Onboarding Karyawan').first().json['Start Date'] }}.  Berikut daftar tugas onboarding Anda: <ul>   {{ $json.hasil_checklist }} </ul>  Jika ada pertanyaan, reply email ini. Salam, Tim HR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "b384a8ed-0e93-49a0-a79e-fdd9be4389a2",
+      "name": "Send a message",
+      "webhookId": "9b4efd71-1b25-4ae6-8d62-c4c68dd5e605",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T778mLjdxP0vLDUH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Sheet Onboarding Karyawan": {
+      "main": [
+        [
+          {
+            "node": "Data Normalization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Normalization": {
+      "main": [
+        [
+          {
+            "node": "Membuat Kartu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Membuat Kartu": {
+      "main": [
+        [
+          {
+            "node": "Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checklist": {
+      "main": [
+        [
+          {
+            "node": "Membuat Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Membuat Checklist": {
+      "main": [
+        [
+          {
+            "node": "Gabung jadi 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gabung jadi 1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bf8fc22a-5c5e-4c67-9895-1b9307c84b1d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb83f1338fdda848b1a77aa05d0b7607c53a344eaea93a4c77575505a1e6ec22"
+  },
+  "id": "OlGSK0LOJ0oLznDW",
+  "tags": []
+}
